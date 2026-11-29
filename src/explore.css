@@ -1,0 +1,684 @@
+/* ============================================================
+   EXPLORE + PRIVACY pages, footer credit — additive only.
+   Reuses the qxp design system tokens from style.css; nothing in
+   style.css is redefined except where noted (a11y hit areas).
+   ============================================================ */
+
+/* visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Signals: Theta Sigma tile colour (same token family as the other tiles) */
+.tile--theta { --tile-color: var(--cyan); }
+
+/* Disc dots: 24 px hit area (WCAG 2.2 target size) — the visible dot is drawn
+   by ::before at the original 11 px, so the gate looks the same. */
+.disc-dots {
+  gap: 0.15rem;
+}
+
+.disc-dot,
+.disc-dot:hover,
+.disc-dot:focus-visible,
+.disc-dot.is-active {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.disc-dot::before {
+  content: "";
+  position: absolute;
+  inset: 6.5px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.disc-dot:hover::before,
+.disc-dot:focus-visible::before {
+  border-color: var(--green);
+}
+
+.disc-dot:focus-visible {
+  outline: 1px dashed color-mix(in oklab, var(--green) 70%, transparent);
+  outline-offset: 0;
+  border-radius: 50%;
+}
+
+.disc-dot.is-active::before {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 12px rgba(0, 255, 156, 0.75);
+}
+
+/* footer credit: keep it a quiet single line that wraps gracefully */
+.footer-credit .credit-line {
+  max-width: 46ch;
+  margin-left: auto;
+  text-wrap: balance;
+}
+
+.footer-brand a {
+  color: var(--ink-dim);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink-dim) 50%, transparent);
+  text-underline-offset: 3px;
+}
+
+.footer-brand a:hover,
+.footer-brand a:focus-visible {
+  color: var(--green);
+}
+
+/* inline links inside running text (manifesto, privacy, pack) */
+.manifesto a,
+.prose a,
+.pack-watch a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--cyan) 45%, transparent);
+  text-underline-offset: 4px;
+}
+
+.manifesto a:hover,
+.prose a:hover,
+.pack-watch a:hover,
+.manifesto a:focus-visible,
+.prose a:focus-visible,
+.pack-watch a:focus-visible {
+  color: var(--green);
+}
+
+/* ============================================================
+   EXPLORE — hero + pipeline map
+   ============================================================ */
+
+.explore-hero {
+  min-height: auto;
+}
+
+.flow {
+  position: relative;
+  width: min(1040px, 100%);
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background:
+    linear-gradient(160deg, rgba(0, 255, 156, 0.06), rgba(177, 77, 255, 0.05)),
+    rgba(2, 5, 9, 0.9);
+  padding: clamp(8px, 1.4vw, 14px);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 30px 90px rgba(0, 0, 0, 0.65),
+    0 0 60px rgba(0, 255, 156, 0.12);
+  text-align: left;
+}
+
+/* bass halo — same composited opacity pulse as the jewel case */
+.flow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  box-shadow: 0 0 70px rgba(0, 255, 156, 0.45);
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.12s linear;
+}
+
+body.audio-playing .flow::after {
+  opacity: calc(var(--bass) * 0.8);
+}
+
+.flow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.25rem 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--edge);
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.flow-file {
+  color: var(--green);
+  font-size: 0.95rem;
+}
+
+.flow-file::before {
+  content: "▣ ";
+  color: var(--ink-dim);
+}
+
+.flow-status {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  min-height: 32px;
+  padding: 0.1rem 0.7rem;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.flow-toggle:hover,
+.flow-toggle:focus-visible {
+  color: var(--green);
+  border-color: var(--green);
+  outline: none;
+}
+
+.flow-canvas {
+  position: relative;
+  padding-top: 0.4rem;
+}
+
+.flow-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.flow-grid line {
+  stroke: rgba(0, 255, 156, 0.05);
+  stroke-width: 1;
+}
+
+/* edges: a dim rail + a flowing dashed "signal" on top */
+.edge {
+  fill: none;
+  stroke: rgba(0, 224, 255, 0.14);
+  stroke-width: 2;
+}
+
+.edge--loop {
+  stroke: rgba(255, 43, 214, 0.16);
+  stroke-dasharray: 6 6;
+}
+
+.edge-flow {
+  fill: none;
+  stroke: rgba(0, 255, 156, 0.32);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 11;
+  stroke-linecap: round;
+  animation: flow-dash 1.6s linear infinite;
+}
+
+.edge-flow--loop {
+  stroke: rgba(255, 43, 214, 0.34);
+}
+
+.edge-flow.is-done {
+  stroke: rgba(0, 255, 156, 0.55);
+}
+
+.edge-flow--loop.is-done {
+  stroke: rgba(255, 43, 214, 0.55);
+}
+
+.edge-flow.is-hot {
+  stroke: var(--green);
+  stroke-width: 2.4;
+  stroke-dasharray: 8 6;
+  animation-duration: 0.6s;
+}
+
+.edge-flow--loop.is-hot {
+  stroke: var(--magenta);
+}
+
+@keyframes flow-dash {
+  to { stroke-dashoffset: -28; }
+}
+
+/* nodes */
+.node {
+  --c: var(--green);
+}
+.node--owner { --c: var(--moon); }
+.node--bot { --c: var(--magenta); }
+.node--t3 { --c: var(--cyan); }
+.node--brain { --c: var(--green); }
+.node--helper { --c: #8fe7c2; }
+.node--ship { --c: var(--amber); }
+.node--critic { --c: var(--purple); }
+.node--prod { --c: var(--ink-dim); }
+
+.node-box {
+  fill: rgba(3, 8, 12, 0.92);
+  stroke: color-mix(in oklab, var(--c) 45%, transparent);
+  stroke-width: 1.2;
+  transition: stroke 0.25s ease, fill 0.25s ease;
+}
+
+.node-glow {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 6;
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
+
+.node-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  fill: color-mix(in oklab, var(--c) 70%, var(--ink));
+}
+
+.node--helper .node-label {
+  font-size: 12px;
+}
+
+.node-sub {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  fill: var(--ink-dim);
+}
+
+.node--helper .node-sub {
+  font-size: 13px;
+}
+
+.node.is-done .node-box {
+  stroke: color-mix(in oklab, var(--c) 75%, transparent);
+}
+
+.node.is-active .node-box {
+  stroke: var(--c);
+  stroke-width: 1.8;
+  fill: color-mix(in oklab, var(--c) 14%, rgba(3, 8, 12, 0.92));
+}
+
+.node.is-active .node-glow {
+  opacity: 0.55;
+  animation: node-pulse 1.2s ease-in-out infinite;
+}
+
+.node.is-active .node-label {
+  fill: var(--ink);
+}
+
+@keyframes node-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.75; }
+}
+
+/* production stays locked (dim) until the approval stage */
+.node-lock .lock-body {
+  fill: var(--ink-dim);
+}
+
+.node-lock .lock-shackle {
+  fill: none;
+  stroke: var(--ink-dim);
+  stroke-width: 1.6;
+  transition: transform 0.4s ease;
+}
+
+.flow.is-approved .node--prod {
+  --c: var(--green);
+}
+
+.flow.is-approved .node-lock .lock-body {
+  fill: var(--green);
+}
+
+.flow.is-approved .node-lock .lock-shackle {
+  stroke: var(--green);
+  transform: translateY(-3px);
+}
+
+.packet-core {
+  fill: #ffffff;
+}
+
+/* terminal log under the map */
+.flow-log {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0.7rem;
+  min-height: calc(7 * 1.35em + 1.2rem);
+  border-top: 1px solid var(--edge);
+  background: rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.6vw, 1.08rem);
+  line-height: 1.35;
+  color: var(--ink-dim);
+  overflow: hidden;
+}
+
+.flow-line::before {
+  content: "> ";
+  color: var(--green);
+}
+
+.flow-line:last-child {
+  color: var(--ink);
+}
+
+.flow-line.is-typing::after {
+  content: "▌";
+  color: var(--green);
+  animation: ps-blink 0.8s steps(2, end) infinite;
+}
+
+.flow.is-paused .edge-flow,
+.flow.is-paused .node.is-active .node-glow {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   EXPLORE — sections
+   ============================================================ */
+
+.path-list {
+  list-style: none;
+  padding: 0;
+  margin: clamp(1.4rem, 3vw, 2.2rem) 0 0;
+}
+
+.path-list .xp-period {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--green);
+  letter-spacing: 0.1em;
+}
+
+.crew-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.crew-grid .tile {
+  min-height: 0;
+}
+
+.stop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(0.8rem, 1.6vw, 1.1rem);
+  max-width: 70ch;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.stop-list li {
+  position: relative;
+  padding-left: 1.8rem;
+}
+
+.stop-list li::before {
+  content: "■";
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  color: var(--magenta);
+  text-shadow: 0 0 10px rgba(255, 43, 214, 0.5);
+}
+
+.stop-list strong {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* pack */
+.pack-download {
+  flex-direction: row;
+  align-items: center;
+  min-height: 0;
+  margin: clamp(1.2rem, 3vw, 1.8rem) 0 clamp(1rem, 2vw, 1.4rem);
+  max-width: 760px;
+}
+
+.pack-download .tile-body {
+  margin-top: 0;
+}
+
+.pack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  max-width: 980px;
+}
+
+.pack-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.pack-path {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+
+.pack-desc {
+  font-size: 1rem;
+  color: var(--ink-dim);
+  line-height: 1.35;
+}
+
+.pack-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.pack-actions a,
+.pack-copy {
+  display: inline-grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0.1rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.pack-actions a:hover,
+.pack-actions a:focus-visible,
+.pack-copy:hover,
+.pack-copy:focus-visible {
+  color: var(--green);
+  border-color: var(--green);
+  outline: none;
+}
+
+.pack-copy.is-done {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.pack-status {
+  min-height: 1.5em;
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  color: var(--green);
+}
+
+.pack-watch {
+  margin: 1.2rem 0 0;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  color: var(--ink);
+}
+
+.pack-note {
+  color: var(--ink-dim);
+}
+
+/* ============================================================
+   PRIVACY page — long-form prose in the manifesto voice
+   ============================================================ */
+
+.prose {
+  max-width: 70ch;
+  font-size: clamp(1.05rem, 2vw, 1.22rem);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.prose h3 {
+  margin: 2rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 0.9rem;
+}
+
+.prose ul {
+  padding-left: 1.3rem;
+}
+
+.prose li {
+  margin-bottom: 0.35rem;
+}
+
+.prose li::marker {
+  color: var(--green);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  color: var(--moon);
+}
+
+.prose .muted {
+  color: var(--ink-dim);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 880px) {
+  .crew-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pack-item {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .footer-credit .credit-line {
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .flow {
+    padding: 6px;
+  }
+
+  .flow-bar {
+    letter-spacing: 0.08em;
+  }
+
+  .node-label {
+    font-size: 13px;
+  }
+
+  .node-sub {
+    font-size: 14px;
+  }
+
+  .flow-log {
+    font-size: 0.92rem;
+  }
+}
+
+/* phones / coarse pointers: stop the ambient dash crawl (the moving packets
+   still tell the story) — same perf profile as the global overlays */
+@media (max-width: 760px), (pointer: coarse) {
+  .edge-flow {
+    animation: none;
+  }
+  .node-glow {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-flow,
+  .node.is-active .node-glow,
+  .flow-line.is-typing::after {
+    animation: none !important;
+  }
+
+  body.audio-playing .flow::after {
+    opacity: 0.12 !important;
+  }
+}
+
+/* ============================================================
+   Footer clearance for the floating audio dock — at the end of the
+   page the fixed dock (bottom-right, ~60 px tall) used to sit on top of
+   the credit / privacy lines. Reserve room for it below the footer.
+   ============================================================ */
+#footer {
+  padding-bottom: calc(clamp(1.6rem, 4vw, 2.6rem) + 88px);
+}

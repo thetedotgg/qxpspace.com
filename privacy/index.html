@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#04060a" />
+
+    <title>Privacy — qxp space</title>
+    <meta
+      name="description"
+      content="What qxpspace.com stores and shares: no cookies of its own, no analytics, no ads, no embedded players, self-hosted fonts. Delivered through Cloudflare from a server in the EU."
+    />
+    <link rel="canonical" href="https://qxpspace.com/privacy/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Privacy — qxp space" />
+    <meta property="og:image" content="https://qxpspace.com/cover.png" />
+    <meta property="og:url" content="https://qxpspace.com/privacy/" />
+
+    <link rel="icon" type="image/png" href="/cover.png" />
+    <!-- Fonts (Orbitron + VT323) are self-hosted and bundled via src/boot.ts -->
+  </head>
+
+  <body class="booting">
+    <!-- ===== SHARED with index.html — keep ids in sync ===== -->
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <div id="fx-scanlines" aria-hidden="true"></div>
+    <div id="fx-vignette" aria-hidden="true"></div>
+    <div id="fx-crt" aria-hidden="true"></div>
+    <div id="fx-flicker" aria-hidden="true"></div>
+    <div id="boot-flash" aria-hidden="true"></div>
+
+    <!-- ===== PRESS START gate (this page is not a disc; it boots in place) ===== -->
+    <div id="intro" role="dialog" aria-label="Enter the qxp space privacy notice">
+      <div class="intro-inner">
+        <div class="intro-carousel">
+          <button class="disc-arrow disc-arrow--prev" type="button" aria-label="Previous disc">◄</button>
+          <div class="intro-stage">
+            <div id="intro-logo" class="intro-logo glitch" data-text="qxp">qxp</div>
+            <div id="intro-sub" class="intro-sub">PRIVACY // DATA &amp; STORAGE</div>
+          </div>
+          <button class="disc-arrow disc-arrow--next" type="button" aria-label="Next disc">►</button>
+        </div>
+
+        <div id="disc-dots" class="disc-dots" role="tablist" aria-label="Select destination"></div>
+
+        <button id="press-start" class="press-start" type="button" aria-label="Press start to enter the selected destination and start the music">
+          <span class="ps-label">PRESS&nbsp;START</span>
+          <span class="ps-hint">▶ ENTER</span>
+        </button>
+
+        <div class="intro-meta" aria-hidden="true">
+          <span>33.0°N&nbsp;110.1°W</span>
+          <span class="dot-sep">·</span>
+          <span>60 MIN SPACE FUNK</span>
+          <span class="dot-sep">·</span>
+          <span>NTSC&nbsp;U/C</span>
+        </div>
+        <div class="intro-note">◄ ► switch disc · click to unlock audio · loops</div>
+      </div>
+    </div>
+
+    <!-- ===== Main experience ===== -->
+    <main id="stage" aria-hidden="true">
+      <canvas id="cover" width="0" height="0" aria-hidden="true" style="display: none"></canvas>
+
+      <div class="page-top">
+        <a class="back-link" data-disc-nav href="/">← back to qxpspace</a>
+        <span></span>
+      </div>
+
+      <section id="privacy" class="section">
+        <header class="section-head">
+          <p class="kicker">▶ PRIVACY</p>
+          <h1 class="section-title glitch" data-text="NO TRACKING, NO NOISE">NO TRACKING, NO NOISE</h1>
+          <p class="section-kicker">// last updated 29 November 2026</p>
+        </header>
+
+        <div class="prose">
+          <p>
+            qxpspace.com is a personal website. It sets <strong>no cookies of its own</strong>, runs
+            <strong>no analytics, ads or trackers</strong>, and embeds no third-party players or widgets.
+            That is why there is no cookie banner: nothing optional is stored or shared.
+          </p>
+
+          <h3>Who runs it</h3>
+          <p>
+            Jakub Sládek, Czech Republic — the controller for the little personal data this site touches.
+            Contact: <a href="mailto:jakub.sladek@protonmail.com">jakub.sladek@protonmail.com</a>.
+          </p>
+
+          <h3>What is stored on your device</h3>
+          <ul>
+            <li>
+              <code>qxp:volume</code> in <em>session storage</em> — only after you move the volume slider,
+              so the music keeps the level you chose while the tab is open. It is cleared when you close
+              the tab and never leaves your browser.
+            </li>
+            <li>Nothing else. No cookies, no local storage, no fingerprinting.</li>
+          </ul>
+
+          <h3>Delivery and server logs</h3>
+          <p>
+            The site is delivered through <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a>
+            (content delivery and protection against attacks) from a server at Hetzner in Germany. Like any
+            web server, these process your IP address and request details (page, time, browser) to deliver
+            the site and keep it secure — our legitimate interest under Art. 6(1)(f) GDPR. The web server
+            keeps a short technical log that rotates automatically by size; it is not used to profile
+            anyone. Cloudflare may set a strictly necessary security cookie if it has to check for bots.
+          </p>
+          <p>
+            On pages with an e-mail address, Cloudflare’s e-mail protection loads a tiny script from this
+            same domain that hides the address from spam bots.
+          </p>
+
+          <h3>Fonts, music and images</h3>
+          <p>
+            Fonts (Orbitron and VT323), the soundtrack and every image are served from this domain. Your
+            browser does not contact Google Fonts or any other font or media service.
+          </p>
+
+          <h3>Links to other sites</h3>
+          <p>
+            Links to YouTube, GitHub and other sites are plain links. Nothing from them loads until you click,
+            and from then on their own privacy policies apply.
+          </p>
+
+          <h3>Your rights</h3>
+          <p>
+            You can ask for access to, correction or erasure of personal data about you, restrict or object
+            to its processing, and complain to a supervisory authority — in the Czech Republic the
+            <a href="https://uoou.gov.cz/en" target="_blank" rel="noopener noreferrer">Office for Personal Data Protection (ÚOOÚ)</a>,
+            or the authority where you live. Write to the address above.
+          </p>
+
+          <p class="muted">
+            If the site ever adds analytics, embedded videos or anything else that stores or shares data,
+            this page will say so first — and it will ask before it loads.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer id="footer" aria-hidden="true">
+      <div class="footer-grid">
+        <div class="footer-back">
+          <a class="back-link" data-disc-nav href="/">← back to qxpspace</a>
+        </div>
+
+        <div class="footer-glyphs">
+          <div class="glyphs" id="footer-glyphs"></div>
+          <p class="footer-coords">33.0°N · 110.1°W</p>
+        </div>
+
+        <div class="footer-credit">
+          <p class="credit-line">
+            music &amp; visual inspiration ·
+            <a href="https://www.youtube.com/@thefunkyverse24" target="_blank" rel="noopener noreferrer">The Funkyverse ↗</a>
+            · <a href="https://www.youtube.com/watch?v=Z0f1szlfFYk" target="_blank" rel="noopener noreferrer" title="“This playlist came from another timeline” by The Funkyverse on YouTube">the mix ↗</a>
+            — go show some love
+          </p>
+          <p class="footer-brand">qxpspace.com/privacy · © <span id="year">2026</span> qxp</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ===== Floating audio dock (SHARED ids) ===== -->
+    <div id="audio-dock" class="audio-dock" aria-label="Audio controls" hidden>
+      <canvas id="viz" class="viz viz--dock" aria-hidden="true"></canvas>
+      <button id="audio-toggle" class="audio-toggle" type="button" aria-label="Mute audio" aria-pressed="false">
+        <svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+          <path d="M16 8.6a4 4 0 0 1 0 6.8M18.6 6a7 7 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+          <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </button>
+      <input id="volume" class="volume" type="range" min="0" max="100" value="45" step="1" aria-label="Volume" />
+    </div>
+
+    <audio id="audio" src="/audio/playlist.mp3" loop preload="auto" crossorigin="anonymous" playsinline></audio>
+
+    <script type="module" src="/src/privacy.ts"></script>
+  </body>
+</html>

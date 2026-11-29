@@ -42,7 +42,7 @@ export interface AudioEngine {
   getBands(): Bands;
   /** Current output volume, 0..1. */
   getVolume(): number;
-  /** Set output volume (0..1). Persisted; applied live unless muted. */
+  /** Set output volume (0..1). Remembered for this tab session; applied live unless muted. */
   setVolume(v: number): void;
   /** Latest byte frequency data (length = frequencyBinCount), filled by getBands(). */
   getFreq(): Uint8Array | null;
@@ -52,6 +52,12 @@ export interface AudioEngine {
 
 const DEFAULT_VOLUME = 0.45;
 const FADE_SECONDS = 2.6;
+/**
+ * The chosen volume is remembered for this tab only (sessionStorage, cleared
+ * when the tab closes) and only after the visitor moves the slider. It is a
+ * preference the visitor explicitly sets, kept on their device, never sent
+ * anywhere — so no consent banner is needed (see /privacy/).
+ */
 const STORAGE_KEY = "qxp:volume";
 
 type WindowWithWebkit = Window & { webkitAudioContext?: typeof AudioContext };
@@ -60,7 +66,7 @@ const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 function loadVolume(): number {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(STORAGE_KEY);
     if (raw != null) {
       const n = parseFloat(raw);
       if (Number.isFinite(n)) return clamp01(n);
@@ -184,7 +190,7 @@ export function createAudioEngine(audioEl: HTMLAudioElement): AudioEngine {
   function setVolume(v: number): void {
     volume = clamp01(v);
     try {
-      localStorage.setItem(STORAGE_KEY, String(volume));
+      sessionStorage.setItem(STORAGE_KEY, String(volume));
     } catch {
       /* ignore */
     }

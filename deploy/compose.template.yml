@@ -1,0 +1,48 @@
+# Coolify service (raw compose) for the qxpspace TEST PREVIEW. __IMAGE__ and
+# __HOST__ are filled in by server-release.py. The hostname must already be
+# covered by DNS + TLS (e.g. a wildcard); nothing here changes DNS.
+services:
+  web:
+    image: __IMAGE__
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:rw,size=16m
+      - /var/run:rw,size=1m
+      - /tmp:rw,noexec,nosuid,size=8m
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - '80'
+    mem_limit: 64m
+    cpus: 0.5
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/healthz']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.services.qxpspace-preview.loadbalancer.server.port=80
+      - traefik.http.routers.qxpspace-preview.rule=Host(`__HOST__`)
+      - traefik.http.routers.qxpspace-preview.entrypoints=https
+      - traefik.http.routers.qxpspace-preview.service=qxpspace-preview
+      - traefik.http.routers.qxpspace-preview.tls=true
+      - traefik.http.routers.qxpspace-preview-http.rule=Host(`__HOST__`)
+      - traefik.http.routers.qxpspace-preview-http.entrypoints=http
+      - traefik.http.routers.qxpspace-preview-http.service=qxpspace-preview
+networks:
+  coolify:
+    external: true
+    name: coolify

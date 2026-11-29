@@ -1,7 +1,12 @@
 # syntax=docker/dockerfile:1
 
+# NOINDEX=true builds a test preview: meta robots noindex on every page, an
+# X-Robots-Tag header and a Disallow-all robots.txt. Production leaves it false.
+# SOURCE_COMMIT (optional) is written to /version.json for deploy checks.
+
 # ---------- build stage ----------
 FROM oven/bun:1 AS build
+ARG NOINDEX=false
 WORKDIR /app
 
 # install deps (cached layer)
@@ -10,16 +15,27 @@ RUN bun install --frozen-lockfile
 
 # build static site
 COPY . .
-RUN bun run build
+RUN if [ "$NOINDEX" = "true" ]; then \
+      bun run build:preview && printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt; \
+    else \
+      bun run build; \
+    fi
 
 # ---------- serve stage ----------
 FROM nginx:1.27-alpine AS serve
+ARG NOINDEX=false
+ARG SOURCE_COMMIT=unknown
 RUN rm -rf /usr/share/nginx/html/*
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx-headers.conf /etc/nginx/snippets/qxp-headers.conf
+RUN if [ "$NOINDEX" = "true" ]; then \
+      echo 'add_header X-Robots-Tag "noindex, nofollow, noarchive" always;' >> /etc/nginx/snippets/qxp-headers.conf; \
+    fi
 COPY --from=build /app/dist /usr/share/nginx/html
+RUN printf '{"commit":"%s"}\n' "$SOURCE_COMMIT" > /usr/share/nginx/html/version.json
 
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD wget -qO- http://localhost/ >/dev/null 2>&1 || exit 1
+  CMD wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

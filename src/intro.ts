@@ -26,8 +26,21 @@ export interface Destination {
 /** The discs, in carousel order. Add a page = add an entry here. */
 export const DESTINATIONS: Destination[] = [
   { id: "space", logo: "qxp", sub: "PERSONAL DIGITAL DIMENSION", path: "/" },
-  { id: "portfolio", logo: "JS", sub: "PORTFOLIO // CONTEXT ENGINEER", path: "/portfolio/" },
+  { id: "explore", logo: "EXP", sub: "EXPLORE // HOW THE AGENTS WORK", path: "/explore/" },
+  { id: "portfolio", logo: "JS", sub: "PORTFOLIO // FREELANCE DEVELOPER", path: "/portfolio/" },
 ];
+
+/**
+ * Pages the soft-nav router knows that are NOT discs (no carousel slot), e.g.
+ * the privacy notice. On a fresh load of one of these, the gate shows the page's
+ * own disc first so PRESS START boots in place instead of jumping home.
+ */
+export const EXTRA_ROUTES: Destination[] = [
+  { id: "privacy", logo: "qxp", sub: "PRIVACY // DATA & STORAGE", path: "/privacy/" },
+];
+
+/** Every route the soft-nav router can swap to without a reload. */
+export const ROUTES: Destination[] = [...DESTINATIONS, ...EXTRA_ROUTES];
 
 const EXIT_MS = 700;
 
@@ -54,10 +67,17 @@ export function setupIntro({ onStart, onBootComplete, current, onNavigate }: Int
   const body = document.body;
   if (!intro || !button) return;
 
-  const multi = DESTINATIONS.length > 1;
+  // A non-disc page (privacy) gets its own slot at the front of this gate's
+  // carousel, so PRESS START boots it in place; the real discs follow.
+  const extra = DESTINATIONS.some((d) => d.id === current)
+    ? null
+    : (EXTRA_ROUTES.find((d) => d.id === current) ?? null);
+  const discs: Destination[] = extra ? [extra, ...DESTINATIONS] : DESTINATIONS;
+
+  const multi = discs.length > 1;
   let index = Math.max(
     0,
-    DESTINATIONS.findIndex((d) => d.id === current),
+    discs.findIndex((d) => d.id === current),
   );
   let committed = false;
 
@@ -67,14 +87,14 @@ export function setupIntro({ onStart, onBootComplete, current, onNavigate }: Int
     nextBtn?.setAttribute("hidden", "");
     dotsWrap?.setAttribute("hidden", "");
   } else if (dotsWrap) {
-    dotsWrap.innerHTML = DESTINATIONS.map(
+    dotsWrap.innerHTML = discs.map(
       (d, i) =>
         `<button class="disc-dot" type="button" role="tab" data-i="${i}" aria-label="Select ${d.id}"></button>`,
     ).join("");
   }
 
   const render = (flick = false): void => {
-    const d = DESTINATIONS[index];
+    const d = discs[index];
     if (!d) return;
     if (logo) {
       logo.textContent = d.logo;
@@ -94,7 +114,7 @@ export function setupIntro({ onStart, onBootComplete, current, onNavigate }: Int
   };
 
   const select = (i: number): void => {
-    const n = DESTINATIONS.length;
+    const n = discs.length;
     const next = ((i % n) + n) % n;
     if (next === index) return;
     index = next;
@@ -136,7 +156,7 @@ export function setupIntro({ onStart, onBootComplete, current, onNavigate }: Int
   /** Commit the highlighted disc: reveal this page, then soft-nav if it's another. */
   const enter = (): void => {
     if (committed) return;
-    const dest = DESTINATIONS[index];
+    const dest = discs[index];
     const remote = !!dest && dest.id !== current;
     bootInPlace(remote && dest ? () => onNavigate(dest.path) : undefined);
   };

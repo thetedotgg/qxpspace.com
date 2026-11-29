@@ -16,11 +16,20 @@
  * scene.setCover); on pages without a jewel case it is a hidden 0-size canvas.
  */
 
+// Self-hosted fonts (OFL-1.1, bundled by Vite): no request to a third-party font
+// CDN, so a visitor's IP never leaves this origin just to render text.
+import "@fontsource/orbitron/500.css";
+import "@fontsource/orbitron/700.css";
+import "@fontsource/orbitron/900.css";
+import "@fontsource/vt323/400.css";
 import "./style.css";
+import "./explore.css";
 import { createAudioEngine, type Bands } from "./audio";
 import { createGlitchScene } from "./glitch";
-import { setupIntro, DESTINATIONS } from "./intro";
+import { setupIntro, ROUTES } from "./intro";
 import { setupKickLiveStatus } from "./kick";
+import { mountExploreFlow } from "./flow";
+import { mountPackCopy } from "./pack";
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string): T | null =>
   document.getElementById(id) as T | null;
@@ -144,6 +153,10 @@ export function bootExperience(opts: BootOptions = {}): void {
       buildGlyphs($("hero-glyphs"));
       cleanups.push(setupKickLiveStatus($("kick-tile")));
     }
+    if (id === "explore") {
+      cleanups.push(mountExploreFlow($("flow"), reducedMotion));
+      cleanups.push(mountPackCopy($("pack")));
+    }
     return () => {
       for (const c of cleanups) c();
     };
@@ -156,7 +169,7 @@ export function bootExperience(opts: BootOptions = {}): void {
   const pageId = (pathname: string): string | null => {
     let p = pathname.replace(/index\.html$/, "");
     if (p.length > 1 && !p.endsWith("/")) p += "/";
-    const hit = DESTINATIONS.find((d) => d.path === p);
+    const hit = ROUTES.find((d) => d.path === p);
     return hit ? hit.id : null;
   };
 

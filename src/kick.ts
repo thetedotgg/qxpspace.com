@@ -1,14 +1,15 @@
 /**
  * kick.ts — Kick channel live status for the Signals tile.
  *
- * Uses Kick's internal v2 channel endpoint (same as kick.com). Fails closed:
- * on error or ambiguous response the LIVE badge stays hidden.
+ * Uses Kick's internal v2 channel endpoint (same as kick.com) ONLY through the
+ * same-origin proxy (nginx / vite), so the visitor's browser never talks to Kick
+ * directly. Fails closed: on error or ambiguous response the LIVE badge stays
+ * hidden. Dormant while the page has no #kick-tile (setup is a no-op).
  */
 
 const CHANNEL_SLUG = "qxp-kick";
-/** Same-origin proxy (nginx / vite); falls back to Kick if proxy unavailable. */
+/** Same-origin proxy (nginx / vite). No direct third-party fallback. */
 const PROXY_URL = `/api/kick/channels/${CHANNEL_SLUG}`;
-const DIRECT_URL = `https://kick.com/api/v2/channels/${CHANNEL_SLUG}`;
 const POLL_MS = 60_000;
 
 interface KickLivestream {
@@ -52,11 +53,7 @@ async function fetchLive(): Promise<boolean> {
   try {
     return await fetchFrom(PROXY_URL);
   } catch {
-    try {
-      return await fetchFrom(DIRECT_URL);
-    } catch {
-      return false;
-    }
+    return false;
   }
 }
 
