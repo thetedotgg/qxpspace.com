@@ -412,7 +412,8 @@ export function mountExploreFlow(root: HTMLElement | null, reducedMotion: boolea
 
   const updateToggle = (): void => {
     if (!toggle) return;
-    toggle.setAttribute("aria-pressed", String(!playing));
+    // the visible label states the action, so no aria-pressed (a toggle with a
+    // changing label would announce contradictory state)
     toggle.textContent = playing ? "❚❚ pause" : "▶ play";
     root.classList.toggle("is-paused", !playing);
   };

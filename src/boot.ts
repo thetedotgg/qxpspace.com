@@ -55,6 +55,32 @@ export function buildGlyphs(container: HTMLElement | null): void {
   ).join("");
 }
 
+/**
+ * Cloudflare "Email Address Obfuscation" rewrites every e-mail in the served
+ * HTML (mailto → /cdn-cgi/l/email-protection#HEX, text → span[data-cfemail])
+ * and decodes it with a script that only runs on a full document load. Pages
+ * swapped in by the soft-nav router never run it, so the contact link would
+ * stay "[email protected]" — decode the same simple XOR format here.
+ */
+function decodeCfHex(hex: string): string | null {
+  if (!/^(?:[0-9a-f]{2}){2,}$/i.test(hex)) return null;
+  const key = parseInt(hex.slice(0, 2), 16);
+  const bytes = new Uint8Array((hex.length - 2) / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(2 + i * 2, 4 + i * 2), 16) ^ key;
+  return new TextDecoder().decode(bytes);
+}
+
+export function restoreCloudflareEmails(root: ParentNode): void {
+  root.querySelectorAll<HTMLAnchorElement>('a[href*="/cdn-cgi/l/email-protection#"]').forEach((a) => {
+    const addr = decodeCfHex(a.getAttribute("href")?.split("#")[1] ?? "");
+    if (addr) a.setAttribute("href", `mailto:${addr}`);
+  });
+  root.querySelectorAll<HTMLElement>("[data-cfemail]").forEach((el) => {
+    const addr = decodeCfHex(el.getAttribute("data-cfemail") ?? "");
+    if (addr) el.replaceWith(document.createTextNode(addr));
+  });
+}
+
 export interface BootOptions {
   /** Source for the glitch cover canvas. Defaults to /cover.png. */
   coverSrc?: string;
@@ -200,6 +226,8 @@ export function bootExperience(opts: BootOptions = {}): void {
 
       routeCleanup(); // tear down the outgoing route's listeners/pollers
 
+      restoreCloudflareEmails(newStage);
+      if (newFooter) restoreCloudflareEmails(newFooter);
       newStage.removeAttribute("aria-hidden");
       curStage.replaceWith(document.adoptNode(newStage));
       if (newFooter && curFooter) {
@@ -212,6 +240,13 @@ export function bootExperience(opts: BootOptions = {}): void {
 
       mountedId = id;
       routeCleanup = mountRoute(id);
+
+      // move keyboard / screen-reader focus to the new page's heading
+      const heading = $("stage")?.querySelector<HTMLElement>("h1");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
     } catch {
       window.location.href = url.pathname; // network/parse failure → hard nav
     } finally {

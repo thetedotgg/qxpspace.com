@@ -48,7 +48,7 @@ The official `t3` CLI (`serve, app, pair, auth, project add|remove|rename, conne
 - After edits: `git status`, `git diff`, run tests, report results. Don't commit or push without the user's OK.
 
 ## 6. Writing launch briefs and follow-ups
-Principles (after Theo, "Your prompts kinda suck"): ask for the outcome, not the implementation; put the whole workflow in one prompt (facts, ordered steps, stop points); say delegation in plain words; move rules you repeat into the project's AGENTS.md/CLAUDE.md instead of every brief; let threads run unattended up to a clear STOP; when something fails, ask the agent why before telling it to continue. Write the brief in the user's language.
+Principles (after the video "Your prompts kinda suck"): ask for the outcome, not the implementation; put the whole workflow in one prompt (facts, ordered steps, stop points); say delegation in plain words; move rules you repeat into the project's AGENTS.md/CLAUDE.md instead of every brief; let threads run unattended up to a clear STOP; when something fails, ask the agent why before telling it to continue. Write the brief in the user's language.
 
 ### Launch brief template
 ```
