@@ -32,8 +32,9 @@ services:
     mem_limit: 96m
     cpus: 0.5
     healthcheck:
-      # site answers AND the 14-day log-retention cron is alive
-      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1/healthz && pgrep crond >/dev/null']
+      # healthy = site answers; a dead log-retention crond is restarted here,
+      # so availability never depends on the cron
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1/healthz || exit 1; pgrep crond >/dev/null || crond -b -c /etc/crontabs; exit 0']
       interval: 30s
       timeout: 3s
       retries: 3

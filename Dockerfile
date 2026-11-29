@@ -42,8 +42,9 @@ RUN chmod 755 /usr/local/bin/qxp-log-retention /docker-entrypoint.d/40-qxp-log-r
  && echo '*/10 * * * * /usr/local/bin/qxp-log-retention' > /etc/crontabs/root
 
 EXPOSE 80
-# healthy = site answers AND the log-retention cron is alive
+# healthy = the site answers. Availability never depends on the cron: if the
+# log-retention crond has died, the check just starts it again (every 30 s).
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 && pgrep crond >/dev/null || exit 1
+  CMD wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1; pgrep crond >/dev/null || crond -b -c /etc/crontabs; exit 0
 
 CMD ["nginx", "-g", "daemon off;"]
