@@ -7,6 +7,7 @@ as a kit you can copy and adapt.
 
 | File | What it is |
 |---|---|
+| `LICENSE` | MIT — copy, adapt and share, keep the notice |
 | `docs/workflow.md` | How the work runs: roles, the path of a change, stop lines |
 | `docs/coolify-setup.md` | A generic guide to your own Coolify server, with noindex previews kept apart from production |
 | `docs/setup-prompts.md` | Four prompts to install Claude Code, T3 Code and Grok Bot and connect them |
@@ -34,3 +35,8 @@ the AIDHD channel (in Czech).
 
 Before publishing, the pack was scanned with gitleaks and trufflehog and checked by hand for e-mails,
 IP addresses, tokens, internal domains and names.
+
+## License
+
+MIT — see `LICENSE`. Copyright (c) 2026 Jakub Sládek. Use it, change it, ship it; keep the
+copyright and permission notice in copies.

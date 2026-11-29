@@ -18,12 +18,13 @@ the AI agent workflow runs, and the portfolio.
   jewel case.
 - **Audio-reactive layer** — a Web Audio `AnalyserNode` drives glitch intensity, the
   starfield and CSS custom properties (`--bass`, `--level`, `--glitch`).
-- **Signals hub** — **YouTube** `@officialAIDHD`, **GitHub** `thetedotgg`,
-  **Theta Sigma** `thetasigma.io`.
+- **Signals hub** — **YouTube** `@officialAIDHD`, **Twitch** `thetedotgg`,
+  **GitHub** `thetedotgg`.
 - **Explore** (`/explore/`) — an animated `pipeline.map` of one real task (voice note →
   brief → T3 Code thread → Claude Code → helpers → noindex preview → verify → critics →
   human approval), the step-by-step path, the crew, the stop lines, and a sanitized
-  skills pack (`public/explore/pack/`, zipped by `bun run pack`).
+  skills pack (`public/explore/pack/`, zipped by `bun run pack`), MIT-licensed — see
+  `public/explore/pack/LICENSE`.
 - **Portfolio** (`/portfolio/`) and **Privacy** (`/privacy/`) share the same shell;
   in-app links are soft navigations, so the music never stops.
 - **Mobile + a11y** — effects scale down on small screens and everything respects
@@ -35,8 +36,7 @@ the AI agent workflow runs, and the portfolio.
 - Fonts (Orbitron, VT323 — OFL-1.1) are self-hosted via `@fontsource`.
 - The only client-side storage is `qxp:volume` in **sessionStorage**, written only
   after the visitor moves the volume slider.
-- The (currently dormant) Kick LIVE badge talks to Kick only through the same-origin
-  nginx proxy, which forwards none of the visitor's headers.
+- No backend and no third-party calls from the browser; `/api/` is 404.
 
 ## Tech stack
 
@@ -81,6 +81,13 @@ map port `80`.
 `X-Robots-Tag` header and a disallow-all `robots.txt`. `deploy/release.sh` ships the
 current commit to a separate Coolify service (see `deploy/preview.env.example`); it
 never touches the production service or DNS.
+
+## License
+
+Only the skills pack in `public/explore/pack/` (and the zip built from it) is licensed,
+under MIT. The rest of the site — code, texts, `public/cover.png` and
+`public/audio/playlist.mp3` — is not covered by that license; the cover art and the mix
+are third-party works (see Credits).
 
 ## Credits
 

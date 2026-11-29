@@ -27,7 +27,6 @@ import "./explore.css";
 import { createAudioEngine, type Bands } from "./audio";
 import { createGlitchScene } from "./glitch";
 import { setupIntro, ROUTES } from "./intro";
-import { setupKickLiveStatus } from "./kick";
 import { mountExploreFlow } from "./flow";
 import { mountPackCopy } from "./pack";
 
@@ -177,7 +176,6 @@ export function bootExperience(opts: BootOptions = {}): void {
     const cleanups: Array<() => void> = [];
     if (id === "space") {
       buildGlyphs($("hero-glyphs"));
-      cleanups.push(setupKickLiveStatus($("kick-tile")));
     }
     if (id === "explore") {
       cleanups.push(mountExploreFlow($("flow"), reducedMotion));
@@ -295,7 +293,7 @@ export function bootExperience(opts: BootOptions = {}): void {
   }
   for (const g of GESTURES) window.addEventListener(g, tryUnlock, { passive: true });
 
-  // mount the route this document loaded as (glyphs/kick/cover)
+  // mount the route this document loaded as (glyphs/flow/cover)
   routeCleanup = mountRoute(opts.current ?? "space");
 
   // the PRESS START gate — shown only on a fresh document load

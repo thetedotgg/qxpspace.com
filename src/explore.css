@@ -17,8 +17,8 @@
   border: 0;
 }
 
-/* Signals: Theta Sigma tile colour (same token family as the other tiles) */
-.tile--theta { --tile-color: var(--cyan); }
+/* Signals: Twitch tile colour (brand purple, like the YouTube/GitHub tiles) */
+.tile--twitch { --tile-color: #9146ff; }
 
 /* Disc dots: 24 px hit area (WCAG 2.2 target size) — the visible dot is drawn
    by ::before at the original 11 px, so the gate looks the same. */

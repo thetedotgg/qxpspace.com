@@ -11,6 +11,8 @@ services:
       - /var/cache/nginx:rw,size=16m
       - /var/run:rw,size=1m
       - /tmp:rw,noexec,nosuid,size=8m
+      # access logs (daily files, pruned after 14 days by the image's crond)
+      - /var/log/nginx/qxp:rw,noexec,nosuid,size=24m
     cap_drop:
       - ALL
     cap_add:
@@ -22,7 +24,12 @@ services:
       - no-new-privileges:true
     expose:
       - '80'
-    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 96m
     cpus: 0.5
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/healthz']
