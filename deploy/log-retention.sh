@@ -1,6 +1,6 @@
 #!/bin/sh
-# Access-log retention for the qxpspace nginx container (runs hourly via crond
-# and once at container start). nginx writes one file per UTC day:
+# Access-log retention for the qxpspace nginx container (runs every 10 minutes
+# via crond and once at container start). nginx writes one file per UTC day:
 #   /var/log/nginx/qxp/access-YYYY-MM-DD.log
 # Keeps today + the 13 previous days (14 days), deletes everything older, and as
 # a size guard drops the oldest files while the folder is over 16 MB.

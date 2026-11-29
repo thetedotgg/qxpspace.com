@@ -34,15 +34,16 @@ RUN if [ "$NOINDEX" = "true" ]; then \
 COPY --from=build /app/dist /usr/share/nginx/html
 RUN printf '{"commit":"%s"}\n' "$SOURCE_COMMIT" > /usr/share/nginx/html/version.json
 
-# 14-day access-log retention: daily files + hourly cleanup (busybox crond)
+# 14-day access-log retention: daily files + cleanup every 10 min (busybox crond)
 COPY deploy/log-retention.sh /usr/local/bin/qxp-log-retention
 COPY deploy/40-qxp-log-retention.sh /docker-entrypoint.d/40-qxp-log-retention.sh
 RUN chmod 755 /usr/local/bin/qxp-log-retention /docker-entrypoint.d/40-qxp-log-retention.sh \
  && mkdir -p /var/log/nginx/qxp /etc/crontabs \
- && echo '7 * * * * /usr/local/bin/qxp-log-retention' > /etc/crontabs/root
+ && echo '*/10 * * * * /usr/local/bin/qxp-log-retention' > /etc/crontabs/root
 
 EXPOSE 80
+# healthy = site answers AND the log-retention cron is alive
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1
+  CMD wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 && pgrep crond >/dev/null || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
