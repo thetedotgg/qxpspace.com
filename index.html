@@ -8,29 +8,23 @@
     <title>qxp space — Experience the Unknown</title>
     <meta
       name="description"
-      content="qxp space — a personal digital dimension. Live coding, building projects & gaming on Kick, AI orchestration & context engineering, broadcast from another dimension."
+      content="qxp space — Jakub Sládek's personal digital dimension. AI agents write the code, he directs and checks it: see how the workflow runs, grab the skills pack, browse the work."
     />
+    <link rel="canonical" href="https://qxpspace.com/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="qxp space — Experience the Unknown" />
     <meta
       property="og:description"
-      content="A personal digital dimension. Live coding, building projects & gaming on Kick, AI orchestration & context engineering. From another dimension."
+      content="A personal digital dimension. AI orchestration & context engineering, an honest look at the agent workflow, and the work itself. From another dimension."
     />
-    <meta property="og:image" content="/cover.png" />
-    <meta property="og:url" content="https://qxpspace.com" />
+    <meta property="og:image" content="https://qxpspace.com/cover.png" />
+    <meta property="og:url" content="https://qxpspace.com/" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/png" href="/cover.png" />
-
-    <!-- Fonts: VT323 (PS-UI mono) + Orbitron (glitch display) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=VT323&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts (Orbitron + VT323) are self-hosted and bundled via src/boot.ts -->
   </head>
 
   <body class="booting">
@@ -74,10 +68,10 @@
 
     <!-- ===== Main experience ===== -->
     <main id="stage" aria-hidden="true">
-      <!-- forward to the next disc (mirrors /portfolio's back-link) -->
+      <!-- forward to the next disc (mirrors the back-links on the other discs) -->
       <div class="page-top">
         <span></span>
-        <a class="back-link" data-disc-nav href="/portfolio/">portfolio →</a>
+        <a class="back-link" data-disc-nav href="/explore/">explore →</a>
       </div>
 
       <!-- ---------- HERO ---------- -->
@@ -134,29 +128,28 @@
         </header>
 
         <nav class="tiles" aria-label="qxp channels">
-          <a class="tile tile--yt" href="https://youtube.com/@jaymadeapp" target="_blank" rel="noopener noreferrer">
+          <a class="tile tile--yt" href="https://www.youtube.com/@officialAIDHD" target="_blank" rel="noopener noreferrer">
             <span class="tile-index">01</span>
             <span class="tile-glyph" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.5a3 3 0 0 0-2.1-2.1C19 4.8 12 4.8 12 4.8s-7 0-8.9.6A3 3 0 0 0 1 7.5 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.5a3 3 0 0 0 2.1 2.1c1.9.6 8.9.6 8.9.6s7 0 8.9-.6A3 3 0 0 0 23 16.5 31 31 0 0 0 23.5 12 31 31 0 0 0 23 7.5ZM9.8 15.3V8.7l5.7 3.3-5.7 3.3Z"/></svg>
             </span>
             <span class="tile-body">
               <span class="tile-name">YouTube</span>
-              <span class="tile-handle">@jaymadeapp</span>
-              <span class="tile-desc">long-form drops · the archive of the space</span>
+              <span class="tile-handle">@officialAIDHD</span>
+              <span class="tile-desc">AIDHD · building with AI agents, on video · in Czech</span>
             </span>
             <span class="tile-go" aria-hidden="true">↗</span>
           </a>
 
-          <a class="tile tile--kick" id="kick-tile" href="https://kick.com/qxp-kick" target="_blank" rel="noopener noreferrer">
+          <a class="tile tile--twitch" href="https://www.twitch.tv/thetedotgg" target="_blank" rel="noopener noreferrer">
             <span class="tile-index">02</span>
-            <span class="live-badge" hidden aria-hidden="true" aria-label="Live now on Kick"><span class="live-dot"></span>LIVE</span>
             <span class="tile-glyph" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h6v6h3V6h3V3h6v9h-3v3h-3v3h3v3h-6v-3h-3v-3H9v6H3V3Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
             </span>
             <span class="tile-body">
-              <span class="tile-name">Kick</span>
-              <span class="tile-handle">@qxp-kick</span>
-              <span class="tile-desc">building, gaming &amp; creating live · come hang</span>
+              <span class="tile-name">Twitch</span>
+              <span class="tile-handle">thetedotgg</span>
+              <span class="tile-desc">the live channel · come hang</span>
             </span>
             <span class="tile-go" aria-hidden="true">↗</span>
           </a>
@@ -169,7 +162,7 @@
             <span class="tile-body">
               <span class="tile-name">GitHub</span>
               <span class="tile-handle">thetedotgg</span>
-              <span class="tile-desc">source · experiments · the build logs</span>
+              <span class="tile-desc">source · experiments · open tools like HomeProxy</span>
             </span>
             <span class="tile-go" aria-hidden="true">↗</span>
           </a>
@@ -189,16 +182,16 @@
             signal, noise and a lot of late nights.
           </p>
           <p>
-            I build and create projects <em>live</em> on Kick: shipping real software in real time,
-            wiring up <span class="hl">AI orchestration</span> and
-            <span class="hl">context engineering</span> until the machine starts to think with me —
-            then I drop the controller and <span class="hl">play games</span> on stream, because the
-            space runs on play as much as it runs on code.
+            I build real software with a crew of <em>AI agents</em>: they write the code, I set the
+            course and check every result — wiring up <span class="hl">AI orchestration</span> and
+            <span class="hl">context engineering</span> until the machine starts to think with me.
+            The space runs on <span class="hl">play</span> as much as it runs on code.
           </p>
           <p>
-            The good runs get cut, polished and dropped on YouTube. Everything else lives here, in
-            the space — <span class="hl">from another dimension</span>, transmitting on a loop.
-            The signal carries <a href="/portfolio/" data-disc-nav>the work itself</a> — one channel over.
+            The good runs get cut and dropped on YouTube. Everything else lives here, in the space —
+            <span class="hl">from another dimension</span>, transmitting on a loop.
+            <a href="/explore/" data-disc-nav>Explore</a> shows how the machine really runs;
+            <a href="/portfolio/" data-disc-nav>the work itself</a> sits one channel over.
           </p>
         </div>
       </section>
@@ -210,7 +203,7 @@
         <div class="now-playing" id="now-playing">
           <span class="np-text">
             <span class="np-label">NOW PLAYING</span>
-            <span class="np-track">60 Minute Space Funk · Psychedelic / Synth Mix</span>
+            <span class="np-track">The Funkyverse · 60-min space funk mix</span>
           </span>
         </div>
 
@@ -220,13 +213,13 @@
         </div>
 
         <div class="footer-credit">
-          <p>
-            source mix ·
-            <a href="https://www.youtube.com/watch?v=Z0f1szlfFYk" target="_blank" rel="noopener noreferrer">
-              60 Minute Space Funk on YouTube ↗
-            </a>
+          <p class="credit-line">
+            music &amp; visual inspiration ·
+            <a href="https://www.youtube.com/@thefunkyverse24" target="_blank" rel="noopener noreferrer">The Funkyverse ↗</a>
+            · <a href="https://www.youtube.com/watch?v=Z0f1szlfFYk" target="_blank" rel="noopener noreferrer" title="“This playlist came from another timeline” by The Funkyverse on YouTube">the mix ↗</a>
+            — go show some love
           </p>
-          <p class="footer-brand">qxpspace.com · © <span id="year">2026</span> qxp · Experience the Unknown.</p>
+          <p class="footer-brand">qxpspace.com · © <span id="year">2026</span> qxp · Experience the Unknown. · <a href="/privacy/" data-disc-nav>privacy</a></p>
         </div>
       </div>
     </footer>

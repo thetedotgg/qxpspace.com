@@ -16,11 +16,19 @@
  * scene.setCover); on pages without a jewel case it is a hidden 0-size canvas.
  */
 
+// Self-hosted fonts (OFL-1.1, bundled by Vite): no request to a third-party font
+// CDN, so a visitor's IP never leaves this origin just to render text.
+import "@fontsource/orbitron/500.css";
+import "@fontsource/orbitron/700.css";
+import "@fontsource/orbitron/900.css";
+import "@fontsource/vt323/400.css";
 import "./style.css";
+import "./explore.css";
 import { createAudioEngine, type Bands } from "./audio";
 import { createGlitchScene } from "./glitch";
-import { setupIntro, DESTINATIONS } from "./intro";
-import { setupKickLiveStatus } from "./kick";
+import { setupIntro, ROUTES } from "./intro";
+import { mountExploreFlow } from "./flow";
+import { mountPackCopy } from "./pack";
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string): T | null =>
   document.getElementById(id) as T | null;
@@ -44,6 +52,32 @@ export function buildGlyphs(container: HTMLElement | null): void {
   container.innerHTML = GLYPHS.map(
     (svg) => `<span class="glyph" aria-hidden="true">${svg}</span>`,
   ).join("");
+}
+
+/**
+ * Cloudflare "Email Address Obfuscation" rewrites every e-mail in the served
+ * HTML (mailto → /cdn-cgi/l/email-protection#HEX, text → span[data-cfemail])
+ * and decodes it with a script that only runs on a full document load. Pages
+ * swapped in by the soft-nav router never run it, so the contact link would
+ * stay "[email protected]" — decode the same simple XOR format here.
+ */
+function decodeCfHex(hex: string): string | null {
+  if (!/^(?:[0-9a-f]{2}){2,}$/i.test(hex)) return null;
+  const key = parseInt(hex.slice(0, 2), 16);
+  const bytes = new Uint8Array((hex.length - 2) / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(2 + i * 2, 4 + i * 2), 16) ^ key;
+  return new TextDecoder().decode(bytes);
+}
+
+export function restoreCloudflareEmails(root: ParentNode): void {
+  root.querySelectorAll<HTMLAnchorElement>('a[href*="/cdn-cgi/l/email-protection#"]').forEach((a) => {
+    const addr = decodeCfHex(a.getAttribute("href")?.split("#")[1] ?? "");
+    if (addr) a.setAttribute("href", `mailto:${addr}`);
+  });
+  root.querySelectorAll<HTMLElement>("[data-cfemail]").forEach((el) => {
+    const addr = decodeCfHex(el.getAttribute("data-cfemail") ?? "");
+    if (addr) el.replaceWith(document.createTextNode(addr));
+  });
 }
 
 export interface BootOptions {
@@ -142,7 +176,10 @@ export function bootExperience(opts: BootOptions = {}): void {
     const cleanups: Array<() => void> = [];
     if (id === "space") {
       buildGlyphs($("hero-glyphs"));
-      cleanups.push(setupKickLiveStatus($("kick-tile")));
+    }
+    if (id === "explore") {
+      cleanups.push(mountExploreFlow($("flow"), reducedMotion));
+      cleanups.push(mountPackCopy($("pack")));
     }
     return () => {
       for (const c of cleanups) c();
@@ -156,7 +193,7 @@ export function bootExperience(opts: BootOptions = {}): void {
   const pageId = (pathname: string): string | null => {
     let p = pathname.replace(/index\.html$/, "");
     if (p.length > 1 && !p.endsWith("/")) p += "/";
-    const hit = DESTINATIONS.find((d) => d.path === p);
+    const hit = ROUTES.find((d) => d.path === p);
     return hit ? hit.id : null;
   };
 
@@ -187,6 +224,8 @@ export function bootExperience(opts: BootOptions = {}): void {
 
       routeCleanup(); // tear down the outgoing route's listeners/pollers
 
+      restoreCloudflareEmails(newStage);
+      if (newFooter) restoreCloudflareEmails(newFooter);
       newStage.removeAttribute("aria-hidden");
       curStage.replaceWith(document.adoptNode(newStage));
       if (newFooter && curFooter) {
@@ -199,6 +238,13 @@ export function bootExperience(opts: BootOptions = {}): void {
 
       mountedId = id;
       routeCleanup = mountRoute(id);
+
+      // move keyboard / screen-reader focus to the new page's heading
+      const heading = $("stage")?.querySelector<HTMLElement>("h1");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
     } catch {
       window.location.href = url.pathname; // network/parse failure → hard nav
     } finally {
@@ -247,7 +293,7 @@ export function bootExperience(opts: BootOptions = {}): void {
   }
   for (const g of GESTURES) window.addEventListener(g, tryUnlock, { passive: true });
 
-  // mount the route this document loaded as (glyphs/kick/cover)
+  // mount the route this document loaded as (glyphs/flow/cover)
   routeCleanup = mountRoute(opts.current ?? "space");
 
   // the PRESS START gate — shown only on a fresh document load

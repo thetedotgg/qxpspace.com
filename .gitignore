@@ -26,3 +26,6 @@ yarn-error.log*
 
 # original source audio at repo root (committed copy lives in public/audio/)
 /playlist.mp3
+
+# local deploy settings for the test preview (see deploy/preview.env.example)
+deploy/preview.env

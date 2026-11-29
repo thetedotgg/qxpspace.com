@@ -3,13 +3,17 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "qxp space - an immersive single-page dimension. PlayStation/psychedelic-glitch landing for qxpspace.com",
+  "description": "qxp space - Jakub Sládek's personal space: a PlayStation/psychedelic-glitch site with an Explore page on how his AI agent workflow runs",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview --host"
+    "build:preview": "tsc && vite build --mode preview",
+    "preview": "vite preview --host",
+    "pack": "node scripts/build-pack.mjs"
   },
   "devDependencies": {
+    "@fontsource/orbitron": "5.3.0",
+    "@fontsource/vt323": "5.3.0",
     "@tailwindcss/vite": "^4.3.0",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#04060a" />
+
+    <title>Explore — how the agents work · qxp space</title>
+    <meta
+      name="description"
+      content="How Jakub Sládek's AI workflow really runs: a voice note, a team of Grok Bot assistants, T3 Code threads, Claude Code, independent critics, a noindex preview and a human yes. Plus a sanitized skills pack to copy."
+    />
+    <link rel="canonical" href="https://qxpspace.com/explore/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Explore — how the agents work · qxp space" />
+    <meta
+      property="og:description"
+      content="One voice note, a crew of AI agents, independent critics and a checked preview — the real workflow behind qxp space, with a skills pack to copy."
+    />
+    <meta property="og:image" content="https://qxpspace.com/cover.png" />
+    <meta property="og:url" content="https://qxpspace.com/explore/" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" href="/cover.png" />
+    <!-- Fonts (Orbitron + VT323) are self-hosted and bundled via src/boot.ts -->
+  </head>
+
+  <body class="booting">
+    <!-- ===== SHARED with index.html — keep ids in sync ===== -->
+    <!-- ids relied on by src/boot.ts: #starfield #cover #intro #press-start
+         #boot-flash #audio #audio-dock #audio-toggle #volume #viz -->
+
+    <!-- ===== Global CRT / glitch overlays (fixed, non-interactive) ===== -->
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <div id="fx-scanlines" aria-hidden="true"></div>
+    <div id="fx-vignette" aria-hidden="true"></div>
+    <div id="fx-crt" aria-hidden="true"></div>
+    <div id="fx-flicker" aria-hidden="true"></div>
+    <div id="boot-flash" aria-hidden="true"></div>
+
+    <!-- ===== PRESS START gate + disc selector (SHARED layout with homepage) ===== -->
+    <div id="intro" role="dialog" aria-label="Enter Explore — how the agents work">
+      <div class="intro-inner">
+        <div class="intro-carousel">
+          <button class="disc-arrow disc-arrow--prev" type="button" aria-label="Previous disc">◄</button>
+          <div class="intro-stage">
+            <div id="intro-logo" class="intro-logo glitch" data-text="EXP">EXP</div>
+            <div id="intro-sub" class="intro-sub">EXPLORE // HOW THE AGENTS WORK</div>
+          </div>
+          <button class="disc-arrow disc-arrow--next" type="button" aria-label="Next disc">►</button>
+        </div>
+
+        <div id="disc-dots" class="disc-dots" role="tablist" aria-label="Select destination"></div>
+
+        <button id="press-start" class="press-start" type="button" aria-label="Press start to enter the selected destination and start the music">
+          <span class="ps-label">PRESS&nbsp;START</span>
+          <span class="ps-hint">▶ ENTER</span>
+        </button>
+
+        <div class="intro-meta" aria-hidden="true">
+          <span>33.0°N&nbsp;110.1°W</span>
+          <span class="dot-sep">·</span>
+          <span>60 MIN SPACE FUNK</span>
+          <span class="dot-sep">·</span>
+          <span>NTSC&nbsp;U/C</span>
+        </div>
+        <div class="intro-note">◄ ► switch disc · click to unlock audio · loops</div>
+      </div>
+    </div>
+
+    <!-- ===== Main experience ===== -->
+    <main id="stage" aria-hidden="true">
+      <!-- hidden cover canvas: glitch.ts needs a render target; this page has no
+           jewel case, so it's 0-size (renderCover no-ops). Lives INSIDE #stage so
+           it travels with the soft-nav swap (re-bound via scene.setCover). -->
+      <canvas id="cover" width="0" height="0" aria-hidden="true" style="display: none"></canvas>
+
+      <div class="page-top">
+        <a class="back-link" data-disc-nav href="/">← qxp space</a>
+        <a class="back-link" data-disc-nav href="/portfolio/">portfolio →</a>
+      </div>
+
+      <!-- ---------- HERO + PIPELINE MAP ---------- -->
+      <section id="hero" class="section explore-hero">
+        <div class="hero-head">
+          <p class="kicker">▶ EXPLORE</p>
+          <h1 class="headline glitch" data-text="HOW THE MACHINE RUNS">
+            HOW THE <span class="hl-accent">MACHINE RUNS</span>
+          </h1>
+          <p class="tagline">one voice note · a crew of agents · a checked preview</p>
+        </div>
+
+        <figure class="flow" id="flow" aria-labelledby="flow-caption">
+          <div class="flow-bar">
+            <span class="flow-file">pipeline.map</span>
+            <span class="flow-status" id="flow-status">stage 00/13 · idle</span>
+            <button class="flow-toggle" id="flow-toggle" type="button">❚❚ pause</button>
+          </div>
+          <div class="flow-canvas" id="flow-canvas"></div>
+          <ol class="flow-log" id="flow-log" aria-hidden="true"></ol>
+          <figcaption id="flow-caption" class="sr-only">
+            Animated map of one task: a voice note from Jay is transcribed; Grok Bot writes the brief;
+            the dispatcher starts a T3 Code thread on its own branch; Claude Code plans and hands parts to
+            helpers for exploring, coding and testing; the result goes to a noindex preview, is verified at
+            1280 and 390 pixels against an unchanged production checksum, and is reviewed independently by
+            Fable and Astra; findings loop back to be fixed; then Jay gets a report and only his approval
+            unlocks production. The same steps are written out below.
+          </figcaption>
+          <span class="art-corner art-corner--tl" aria-hidden="true"></span>
+          <span class="art-corner art-corner--tr" aria-hidden="true"></span>
+          <span class="art-corner art-corner--bl" aria-hidden="true"></span>
+          <span class="art-corner art-corner--br" aria-hidden="true"></span>
+        </figure>
+
+        <a class="scroll-hint" href="#path" aria-label="Scroll to the step-by-step path">
+          <span>FOLLOW THE SIGNAL</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </a>
+      </section>
+
+      <!-- ---------- THE PATH ---------- -->
+      <section id="path" class="section">
+        <header class="section-head">
+          <h2 class="section-title glitch" data-text="THE PATH">THE PATH</h2>
+          <p class="section-kicker">// one change, start to finish</p>
+        </header>
+
+        <div class="manifesto">
+          <p class="manifesto-lead">
+            AI agents write the code. <strong>I decide and I check.</strong> Not every step is
+            automatic — the point is that nothing important happens <em>without a human yes</em>.
+          </p>
+        </div>
+
+        <ol class="timeline path-list">
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">01</span><span class="xp-role">A voice note or a few lines</span></div>
+            <p class="xp-desc">I send a voice note or a couple of sentences from my phone — even from a train. A spoken message is transcribed first; wording that has to stay literal is pasted in as-is.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">02</span><span class="xp-role">The brief</span></div>
+            <p class="xp-desc">Grok Bot turns it into a brief: the outcome, verified facts, hard limits and a “done when” check. The coding agent is told its model and effort explicitly.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">03</span><span class="xp-role">A thread on its own branch</span></div>
+            <p class="xp-desc">The dispatcher starts a T3 Code thread on my computer. Every task gets its own thread and its own copy of the project on a separate branch, so parallel jobs never mix and I can see what is where.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">04</span><span class="xp-role">Claude Code plans</span></div>
+            <p class="xp-desc">The main brain reads the brief and the project, works out the approach and splits the work. When it hits a decision that belongs to me, it asks.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">05</span><span class="xp-role">Helpers do their part</span></div>
+            <p class="xp-desc">One helper maps the code, another writes, another tests. Each gets a clear brief and comes back with evidence, not just “done”.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">06</span><span class="xp-role">A preview, not production</span></div>
+            <p class="xp-desc">The result goes to a separate preview service on its own hostname, marked noindex. The main branch and the live site stay untouched.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">07</span><span class="xp-role">Verify for real</span></div>
+            <p class="xp-desc">Not “the agent said it’s done”: git, tests, the live preview in a real browser at desktop and phone width (1280 and 390 px), and a status code plus checksum showing production still serves the same content.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">08</span><span class="xp-role">Independent critics</span></div>
+            <p class="xp-desc">Fable and — separately — Astra (Codex) review the same preview without seeing each other’s verdict. Findings go back to the author, get fixed, and the fix is checked again until nothing blocking is left.</p>
+          </li>
+          <li class="xp-item">
+            <div class="xp-head"><span class="xp-period">09</span><span class="xp-role">Report, then a yes</span></div>
+            <p class="xp-desc">Only then does the agent report back. A production deploy, a merge to main, DNS, a payment or a message to someone else waits for my approval of that exact step.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ---------- THE CREW ---------- -->
+      <section id="crew" class="section">
+        <header class="section-head">
+          <h2 class="section-title glitch" data-text="THE CREW">THE CREW</h2>
+          <p class="section-kicker">// who does what</p>
+        </header>
+
+        <div class="tiles crew-grid">
+          <article class="tile" style="--tile-color: var(--moon)">
+            <span class="tile-index">01</span>
+            <span class="tile-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>
+            </span>
+            <span class="tile-body">
+              <span class="tile-name">Me · Jay</span>
+              <span class="tile-handle">the owner</span>
+              <span class="tile-desc">I set the goal and answer questions — and I’m the only one who approves production deploys, payments, DNS changes and messages sent in my name.</span>
+            </span>
+          </article>
+
+          <article class="tile" style="--tile-color: var(--magenta)">
+            <span class="tile-index">02</span>
+            <span class="tile-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6"/></svg>
+            </span>
+            <span class="tile-body">
+              <span class="tile-name">Grok Bot</span>
+              <span class="tile-handle">a small team of bots</span>
+              <span class="tile-desc">A coordinator talks with me and writes the brief. A dispatcher runs the work on my computer: starts T3 threads, checks that results really landed on disk or on a URL, and keeps a written queue.</span>
+            </span>
+          </article>
+
+          <article class="tile" style="--tile-color: var(--cyan)">
+            <span class="tile-index">03</span>
+            <span class="tile-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13l2 2-2 2M12 17h4"/></svg>
+            </span>
+            <span class="tile-body">
+              <span class="tile-name">T3 Code</span>
+              <span class="tile-handle">open source · the cockpit</span>
+              <span class="tile-desc">Wraps coding agents like Claude Code and Codex in one app. Every task lives in its own thread, so I can see at a glance what is running, done or waiting for me.</span>
+            </span>
+          </article>
+
+          <article class="tile" style="--tile-color: var(--green)">
+            <span class="tile-index">04</span>
+            <span class="tile-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z"/></svg>
+            </span>
+            <span class="tile-body">
+              <span class="tile-name">Claude Code</span>
+              <span class="tile-handle">the main brain</span>
+              <span class="tile-desc">Plans, splits the work, writes and fixes the code — typically on Claude Opus, in a worktree on a feature branch, with a clear line where it has to stop.</span>
+            </span>
+          </article>
+
+          <article class="tile" style="--tile-color: var(--ink-dim)">
+            <span class="tile-index">05</span>
+            <span class="tile-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11 15.7 7M8.3 13l7.4 4"/></svg>
+            </span>
+            <span class="tile-body">
+              <span class="tile-name">Helpers</span>
+              <span class="tile-handle">explore · code · test</span>
+              <span class="tile-desc">Sub-agents with one job each and a clear brief. They return a result with proof — a test run, a file and line, a screenshot.</span>
+            </span>
+          </article>
+
+          <article class="tile" style="--tile-color: var(--purple)">
+            <span class="tile-index">06</span>
+            <span class="tile-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 6 6M8 10.5h5"/></svg>
+            </span>
+            <span class="tile-body">
+              <span class="tile-name">Critics</span>
+              <span class="tile-handle">Fable · Astra (Codex)</span>
+              <span class="tile-desc">Review in a clean context: they get the brief and the work, never the author’s opinion or each other’s verdict. They only find; the author fixes.</span>
+            </span>
+          </article>
+        </div>
+      </section>
+
+      <!-- ---------- STOP LINES ---------- -->
+      <section id="stops" class="section">
+        <header class="section-head">
+          <h2 class="section-title glitch" data-text="STOP LINES">STOP LINES</h2>
+          <p class="section-kicker">// what never happens without a yes</p>
+        </header>
+
+        <ul class="stop-list">
+          <li><strong>Full access is full power.</strong> Agents work on their own branch; nothing reaches main without review.</li>
+          <li><strong>Keys never go in chat.</strong> Passwords and API keys stay where they are stored; agents read them from the environment.</li>
+          <li><strong>“Done” is not proof.</strong> Done means tests and critics passed and it runs in a real browser. Until then it is a claim.</li>
+          <li><strong>No silent moves.</strong> No deleting, no merge to main, no DNS change, no purchase, no mail to other people — unless I approved that exact step.</li>
+          <li><strong>Keep it boring where it matters.</strong> No bank on the bot’s computer, and an eye on subscription limits.</li>
+        </ul>
+      </section>
+
+      <!-- ---------- THE PACK ---------- -->
+      <section id="pack" class="section">
+        <header class="section-head">
+          <h2 class="section-title glitch" data-text="THE PACK">THE PACK</h2>
+          <p class="section-kicker">// copy it · adapt it</p>
+        </header>
+
+        <div class="manifesto">
+          <p>
+            Everything above as files: the workflow write-up, a generic guide to running your own
+            <span class="hl">Coolify</span> server with previews, and the skills and templates behind it.
+            Sanitized — no keys, server addresses, internal hosts or private names — and
+            <span class="hl">MIT-licensed</span>: copy it, adapt it, share it.
+          </p>
+        </div>
+
+        <a class="tile pack-download" style="--tile-color: var(--green)" href="/explore/qxp-agent-workflow-pack.zip?v=5344679890" download>
+          <span class="tile-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+          </span>
+          <span class="tile-body">
+            <span class="tile-name">Download the pack</span>
+            <span class="tile-handle">qxp-agent-workflow-pack.zip · 10 files · MIT</span>
+            <span class="tile-desc">README · LICENSE · workflow · Coolify guide · setup prompts · 3 skills · 2 templates</span>
+          </span>
+          <span class="tile-go" aria-hidden="true">↓</span>
+        </a>
+
+        <ul class="pack-list">
+          <li class="pack-item">
+            <span class="pack-path">docs/workflow.md</span>
+            <span class="pack-desc">How the work actually runs: roles, the path of a change, stop lines.</span>
+            <span class="pack-actions"><a href="/explore/pack/docs/workflow.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/docs/workflow.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">docs/coolify-setup.md</span>
+            <span class="pack-desc">Set up a Coolify server, keep previews noindex and production separate.</span>
+            <span class="pack-actions"><a href="/explore/pack/docs/coolify-setup.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/docs/coolify-setup.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">docs/setup-prompts.md</span>
+            <span class="pack-desc">Four prompts to install Claude Code, T3 Code and Grok Bot and connect them.</span>
+            <span class="pack-actions"><a href="/explore/pack/docs/setup-prompts.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/docs/setup-prompts.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">skills/t3-code-terminal-operation/SKILL.md</span>
+            <span class="pack-desc">Drive T3 Code from a terminal, plus the launch-brief and follow-up templates.</span>
+            <span class="pack-actions"><a href="/explore/pack/skills/t3-code-terminal-operation/SKILL.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/skills/t3-code-terminal-operation/SKILL.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">skills/review-with-a-critic/SKILL.md</span>
+            <span class="pack-desc">An independent second model reviews; the author fixes; the fix gets re-checked.</span>
+            <span class="pack-actions"><a href="/explore/pack/skills/review-with-a-critic/SKILL.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/skills/review-with-a-critic/SKILL.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">skills/verify-a-deployment/SKILL.md</span>
+            <span class="pack-desc">Check the live address, not the claim: version, phone and desktop, headers, leaks.</span>
+            <span class="pack-actions"><a href="/explore/pack/skills/verify-a-deployment/SKILL.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/skills/verify-a-deployment/SKILL.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">templates/brief.md</span>
+            <span class="pack-desc">Goal, why, verified facts, done when, don’t — the brief every task starts from.</span>
+            <span class="pack-actions"><a href="/explore/pack/templates/brief.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/templates/brief.md">copy</button></span>
+          </li>
+          <li class="pack-item">
+            <span class="pack-path">templates/skill-skeleton.md</span>
+            <span class="pack-desc">The bare shape of a SKILL.md: when to use, steps, output.</span>
+            <span class="pack-actions"><a href="/explore/pack/templates/skill-skeleton.md" target="_blank" rel="noopener">view ↗</a><button type="button" class="pack-copy" data-copy-src="/explore/pack/templates/skill-skeleton.md">copy</button></span>
+          </li>
+        </ul>
+        <p class="pack-status" id="pack-status" role="status" aria-live="polite"></p>
+
+        <p class="pack-watch">
+          See it run: <a href="https://www.youtube.com/watch?v=jixXplZZlbI" target="_blank" rel="noopener noreferrer">AIDHD · Vibecoding pro pokročilé EP.01 ↗</a>
+          <span class="pack-note">(video in Czech)</span>
+        </p>
+      </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer id="footer" aria-hidden="true">
+      <div class="footer-grid">
+        <div class="now-playing" id="now-playing">
+          <span class="np-text">
+            <span class="np-label">NOW PLAYING</span>
+            <span class="np-track">The Funkyverse · 60-min space funk mix</span>
+          </span>
+        </div>
+
+        <div class="footer-glyphs">
+          <div class="glyphs" id="footer-glyphs"></div>
+          <p class="footer-coords">33.0°N · 110.1°W</p>
+        </div>
+
+        <div class="footer-credit">
+          <p class="credit-line">
+            music &amp; visual inspiration ·
+            <a href="https://www.youtube.com/@thefunkyverse24" target="_blank" rel="noopener noreferrer">The Funkyverse ↗</a>
+            · <a href="https://www.youtube.com/watch?v=Z0f1szlfFYk" target="_blank" rel="noopener noreferrer" title="“This playlist came from another timeline” by The Funkyverse on YouTube">the mix ↗</a>
+            — go show some love
+          </p>
+          <p class="footer-brand">qxpspace.com/explore · © <span id="year">2026</span> qxp · <a href="/privacy/" data-disc-nav>privacy</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ===== Floating audio dock: visualizer + mute + volume (SHARED ids) ===== -->
+    <div id="audio-dock" class="audio-dock" aria-label="Audio controls" hidden>
+      <canvas id="viz" class="viz viz--dock" aria-hidden="true"></canvas>
+      <button id="audio-toggle" class="audio-toggle" type="button" aria-label="Mute audio" aria-pressed="false">
+        <svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+          <path d="M16 8.6a4 4 0 0 1 0 6.8M18.6 6a7 7 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+          <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </button>
+      <input id="volume" class="volume" type="range" min="0" max="100" value="45" step="1" aria-label="Volume" />
+    </div>
+
+    <!-- ===== Audio element (source of truth for Web Audio, SHARED id) ===== -->
+    <audio id="audio" src="/audio/playlist.mp3" loop preload="auto" crossorigin="anonymous" playsinline></audio>
+
+    <script type="module" src="/src/explore.ts"></script>
+  </body>
+</html>
