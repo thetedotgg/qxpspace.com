@@ -2,6 +2,7 @@
 //   node scripts/build-pack.mjs
 // Deterministic: sorted entries, fixed timestamp, DEFLATE via node:zlib — the
 // same input always yields byte-identical output (no extra dependencies).
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { deflateRawSync } from "node:zlib";
@@ -76,5 +77,14 @@ end.writeUInt16LE(central.length / 2, 8);
 end.writeUInt16LE(central.length / 2, 10);
 end.writeUInt32LE(cd.length, 12);
 end.writeUInt32LE(offset, 16);
-writeFileSync(OUT, Buffer.concat([...local, cd, end]));
-console.log(`${relative(ROOT, OUT)}: ${central.length / 2} files`);
+const zip = Buffer.concat([...local, cd, end]);
+writeFileSync(OUT, zip);
+
+// Cache-bust the download link with the zip's own hash, so a CDN can never
+// keep serving an older pack under the same URL.
+const v = createHash("sha256").update(zip).digest("hex").slice(0, 10);
+const PAGE = join(ROOT, "explore/index.html");
+const html = readFileSync(PAGE, "utf8");
+const next = html.replace(/\/explore\/qxp-agent-workflow-pack\.zip(\?v=[0-9a-f]+)?"/g, `/explore/qxp-agent-workflow-pack.zip?v=${v}"`);
+if (next !== html) writeFileSync(PAGE, next);
+console.log(`${relative(ROOT, OUT)}: ${central.length / 2} files, link ?v=${v}`);
